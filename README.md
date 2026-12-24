@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://padbird.vercel.app"><img src="assets/banner.svg" width="100%" alt="Padbird: put HTTPS on your site for free"></a>
+  <a href="https://padbird.vercel.app"><img src="assets/hero.svg" width="100%" alt="Padbird: put HTTPS on your site for free"></a>
 </p>
 
 <p align="center">
