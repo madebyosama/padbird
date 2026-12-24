@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fix acme-challenge 404 and Other Errors | Padbird</title>
+<meta name="description" content="Let’s Encrypt can’t find your .well-known/acme-challenge file? Find out why it returns a 404, 403 or the wrong page, and how to fix each cause.">
+<link rel="canonical" href="https://padbird.vercel.app/acme-challenge-404/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://padbird.vercel.app/acme-challenge-404/">
+<meta property="og:title" content="How to fix acme-challenge 404 and other errors">
+<meta property="og:description" content="Let’s Encrypt can’t find your .well-known/acme-challenge file? Find out why it returns a 404, 403 or the wrong page, and how to fix each cause.">
+<meta property="og:image" content="https://padbird.vercel.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2038%2038%22%3E%3Crect%20width=%2238%22%20height=%2238%22%20rx=%228%22%20fill=%22%23ffd84a%22/%3E%3Cg%20transform=%22translate(3.5%203.5)%22%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%2224%22%20height=%2216%22%20rx=%224%22%20fill=%22%23101418%22/%3E%3Cpath%20d=%22M8%2012V9a7%207%200%200%201%2013-3l6%201-5%203v2%22%20fill=%22none%22%20stroke=%22%23101418%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2215%22%20cy=%2220%22%20r=%223%22%20fill=%22%23ffd84a%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/guide.css"></head><body>
+<header><div class="w">
+<div class="bar"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="12" width="24" height="16" rx="4" fill="#101418"/><path d="M8 12V9a7 7 0 0 1 13-3l6 1-5 3v2" fill="none" stroke="#101418" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="#ffd84a"/></svg>Padbird</a><a href="/blog/">Blog</a></div>
+<h1>How to fix acme-challenge 404 and other errors</h1>
+<p>Let’s Encrypt couldn’t read the file that proves you own your domain. Here’s how to find out why and fix it.</p>
+<a class="go" href="/">Get your free certificate</a>
+</div></header>
+<main class="w">
+
+<h2>Start with this test</h2>
+<p>Create a text file called <code>test.txt</code> containing the word <code>hello</code>. Put it in <code>.well-known/acme-challenge/</code> inside your website folder, then open this address with your own domain:</p>
+<p><code>http://example.com/.well-known/acme-challenge/test.txt</code></p>
+<div class="scroll"><table><thead><tr><th scope="col">What you see</th><th scope="col">Where to look</th></tr></thead><tbody>
+<tr><td>hello</td><td>The folder works. <a href="#name">Check the file itself</a>.</td></tr>
+<tr><td>404 or “not found”</td><td><a href="#folder">Wrong folder</a> or <a href="#rewrite">a rewrite rule</a></td></tr>
+<tr><td>403 or “forbidden”</td><td><a href="#blocked">Something is blocking it</a></td></tr>
+<tr><td>Your homepage or a login page</td><td><a href="#rewrite">A rewrite rule or plugin</a></td></tr>
+<tr><td>Nothing loads</td><td><a href="#connect">DNS or port 80</a></td></tr></tbody></table></div>
+<p>Test <code>www.example.com</code> too if it’s on the certificate. Let’s Encrypt checks each name separately.</p>
+
+<h2 id="folder">Wrong folder</h2>
+<p>This is the first thing to rule out. The path must be exactly <code>.well-known/acme-challenge/</code>, with the dot at the start, inside the folder your site is served from.</p>
+<ul>
+<li>On cPanel, that’s usually <code>public_html</code>. For addon domains and subdomains, check <b>Document Root</b> under <b>Domains</b>.</li>
+<li>If you can’t see <code>.well-known</code>, it may be hidden. In cPanel’s File Manager, open <b>Settings</b> and select <b>Show Hidden Files (dotfiles)</b>.</li>
+</ul>
+
+<h2 id="name">Wrong file name or contents</h2>
+<ul>
+<li><b>Added extension:</b> the real file has no <code>.txt</code> at the end. Some computers add one or hide it from you.</li>
+<li><b>Old file:</b> every attempt needs a new file. One from an earlier try won’t work.</li>
+<li><b>Changed contents:</b> upload the file as downloaded, without opening and saving it in an editor.</li>
+</ul>
+
+<h2 id="rewrite">A rewrite rule is catching the request</h2>
+<p>WordPress and other systems can send unknown addresses to their own pages. On Apache hosting, open <code>.htaccess</code> in your website folder, save a copy, then add this above the existing rules:</p>
+<p><code>RewriteEngine On</code><br><code>RewriteRule ^\.well-known/acme-challenge/ - [L]</code></p>
+<p>Redirecting from HTTP to HTTPS is fine. Let’s Encrypt follows redirects and ignores an expired certificate along the way. “Coming soon” and login plugins aren’t fine, so pause them while you verify.</p>
+
+<h2 id="blocked">Something is blocking the folder</h2>
+<ul>
+<li><b>Hidden-folder rules:</b> some setups block every path that starts with a dot. Ask your host to allow <code>/.well-known/</code>.</li>
+<li><b>Permissions:</b> folders are normally <code>755</code> and files <code>644</code>.</li>
+<li><b>Firewalls and security plugins:</b> country blocking and bot protection can stop Let’s Encrypt even when the link opens for you. Pause them while you verify.</li>
+</ul>
+
+<h2 id="connect">Let’s Encrypt can’t connect</h2>
+<ul>
+<li><b>Port 80 is closed:</b> file verification always starts on port 80, even if your site uses HTTPS.</li>
+<li><b>DNS points to the wrong server:</b> check your domain’s A record against your host’s IP address.</li>
+<li><b>An old IPv6 address:</b> an AAAA record left from a previous host can send Let’s Encrypt to the wrong server. Correct it or remove it.</li>
+</ul>
+
+<h2>Before you try again</h2>
+<p>Let’s Encrypt allows five failed checks per domain, per account, each hour. Get the test file working first, then request a new certificate file.</p>
+
+<h2>Still stuck? Use DNS instead</h2>
+<p>DNS verification doesn’t touch your website, so none of these problems apply. In <a href="/">Padbird</a>, choose <b>Add a DNS record</b> and add the TXT record it shows you. It’s also the only way to get a <a href="/free-wildcard-ssl/">free wildcard certificate</a>.</p>
+
+<h2>More guides</h2>
+<ul>
+<li><a href="/free-ssl-cpanel/">How to install a free SSL certificate on cPanel</a></li>
+<li><a href="/free-wildcard-ssl/">How to get a free wildcard SSL certificate</a></li>
+<li><a href="/zerossl-alternatives/">Free ZeroSSL alternatives that need no account</a></li>
+</ul>
+
+<p class="note" style="margin-top:56px"><b>Ready?</b> It’s free and there’s no signup. <a href="/">Get your certificate</a>.</p>
+</main>
+<footer><div class="w"><p>Padbird is an independent tool, not affiliated with the companies mentioned here.</p></div></footer>
+</body></html>

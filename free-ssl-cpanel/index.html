@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to Install Free SSL on cPanel Without AutoSSL | Padbird</title>
+<meta name="description" content="Install a free Let’s Encrypt SSL certificate on cPanel shared hosting, step by step. No SSH, no signup, and it works when your host has no AutoSSL.">
+<link rel="canonical" href="https://padbird.vercel.app/free-ssl-cpanel/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://padbird.vercel.app/free-ssl-cpanel/">
+<meta property="og:title" content="How to Install Free SSL on cPanel Without AutoSSL">
+<meta property="og:description" content="Install a free Let’s Encrypt SSL certificate on cPanel shared hosting, step by step. No SSH, no signup, and it works when your host has no AutoSSL.">
+<meta property="og:image" content="https://padbird.vercel.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2038%2038%22%3E%3Crect%20width=%2238%22%20height=%2238%22%20rx=%228%22%20fill=%22%23ffd84a%22/%3E%3Cg%20transform=%22translate(3.5%203.5)%22%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%2224%22%20height=%2216%22%20rx=%224%22%20fill=%22%23101418%22/%3E%3Cpath%20d=%22M8%2012V9a7%207%200%200%201%2013-3l6%201-5%203v2%22%20fill=%22none%22%20stroke=%22%23101418%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2215%22%20cy=%2220%22%20r=%223%22%20fill=%22%23ffd84a%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/guide.css"></head><body>
+<header><div class="w">
+<div class="bar"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="12" width="24" height="16" rx="4" fill="#101418"/><path d="M8 12V9a7 7 0 0 1 13-3l6 1-5 3v2" fill="none" stroke="#101418" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="#ffd84a"/></svg>Padbird</a><a href="/blog/">Blog</a></div>
+<h1>How to install a free SSL certificate on cPanel</h1>
+<p>Get a Let’s Encrypt certificate in your browser, then paste it into cPanel. You don’t need SSH, an account or your host’s AutoSSL.</p>
+<a class="go" href="/">Get your free certificate</a>
+</div></header>
+<main class="w">
+
+<h2>Before you start: check for AutoSSL</h2>
+<p>In cPanel, look under <b>Security</b> for <b>SSL/TLS Status</b> or a <b>Let’s Encrypt</b> button. If your host offers either, use it: it renews certificates for you, which this method can’t.</p>
+<p>If there’s nothing there, or it doesn’t work for your domain, carry on. You’ll need:</p>
+<ul>
+<li>your cPanel login</li>
+<li>a domain that already opens your site over plain <code>http://</code></li>
+<li><b>SSL/TLS</b> in cPanel’s Security section. Hosts can turn this off, so ask yours if it’s missing.</li>
+</ul>
+
+<h2>Step 1: Start your certificate</h2>
+<ol>
+<li>Open <a href="/">Padbird</a>, enter your domain and press <b>Next step</b>.</li>
+<li>Choose <b>Upload a file</b> and press <b>Continue</b>. For all subdomains, use <a href="#dns">a DNS record</a> instead.</li>
+<li>Download each file it gives you. With <code>www</code> included, there are two.</li>
+</ol>
+<img src="/assets/verify.png" width="2560" height="1600" alt="Padbird listing two verification files to download and the folder to upload them to">
+<p>Keep this tab open until you’ve finished. Your private key exists only on that page until you download it.</p>
+
+<h2>Step 2: Upload the files in File Manager</h2>
+<ol>
+<li>In cPanel, open <b>Files</b>, then <b>File Manager</b>.</li>
+<li>Open <b>Settings</b>, select <b>Show Hidden Files (dotfiles)</b> and save. Without this, you won’t see the folder you’re about to make.</li>
+<li>Go to <code>public_html</code>, your main website folder. An addon domain may use a different one: check <b>Document Root</b> under <b>Domains</b>.</li>
+<li>Use <b>+ Folder</b> to create <code>.well-known</code>, including the dot at the start. Skip this if it’s already there.</li>
+<li>Open it and create another folder called <code>acme-challenge</code>.</li>
+<li>Open that and <b>Upload</b> the files. Don’t rename them or add <code>.txt</code>.</li>
+</ol>
+<p>Back in Padbird, press <b>Next</b> and open each link. You should see a line of random letters. Then press <b>Verify my domain</b>.</p>
+
+<h3 id="dns">Or use a DNS record</h3>
+<p>Use this if your site isn’t online yet, or you want a wildcard certificate. In cPanel, open <b>Domains</b>, then <b>Zone Editor</b>, press <b>Manage</b> beside your domain and add a <b>TXT</b> record with the name and value Padbird shows you.</p>
+<p>This only works if cPanel manages your domain’s DNS. If your nameservers point somewhere else, such as Cloudflare, add the record there.</p>
+
+<h2>Step 3: Install the certificate</h2>
+<p>First press <b>Download all files</b> in Padbird and keep the ZIP somewhere safe. Press <b>Next</b> and you’ll have three parts to copy.</p>
+<img src="/assets/install.png" width="2560" height="1600" loading="lazy" alt="Padbird’s cPanel install step, with copy buttons for the certificate, private key and CA bundle">
+<ol>
+<li>In cPanel, open <b>Security</b>, then <b>SSL/TLS</b>. On some hosts it’s a tab inside <b>SSL/TLS Certificates</b>.</li>
+<li>Under <b>Install and Manage SSL for your site (HTTPS)</b>, click <b>Manage SSL sites</b>.</li>
+<li>Find <b>Install an SSL Website</b> and choose your domain.</li>
+<li>Paste in the three parts:</li>
+</ol>
+<table><thead><tr><th scope="col">Copy from Padbird</th><th scope="col">Paste into cPanel</th></tr></thead><tbody>
+<tr><td>Certificate</td><td>Certificate (CRT)</td></tr>
+<tr><td>Private key</td><td>Private Key (KEY)</td></tr>
+<tr><td>CA bundle</td><td>Certificate Authority Bundle (CABUNDLE)</td></tr></tbody></table>
+<p>Press <b>Install Certificate</b> and wait for the success message.</p>
+
+<h2>Step 4: Send visitors to HTTPS</h2>
+<ol>
+<li>Open your site with <code>https://</code> at the start and check that it loads without a warning.</li>
+<li>In cPanel, open <b>Domains</b> and turn on <b>Force HTTPS Redirect</b> for your domain.</li>
+</ol>
+<p>You can now delete the files you uploaded in step 2.</p>
+
+<h2>Step 5: Plan your renewal</h2>
+<p>Let’s Encrypt certificates currently last 90 days, and this method doesn’t renew them automatically. Padbird’s last step adds a reminder to your calendar.</p>
+<p>When it’s due, get a new certificate the same way. Then go to <b>Manage SSL sites</b>, click <b>Update Certificate</b> beside your domain and paste in the new parts.</p>
+
+<h2>Common problems</h2>
+<h3>The verification link says “not found”</h3>
+<p>Check that the path is exactly <code>public_html/.well-known/acme-challenge/</code>, that the file name hasn’t changed, and that you used the right folder for an addon domain.</p>
+<h3>cPanel says the key doesn’t match the certificate</h3>
+<p>The two came from different attempts. Each certificate has its own key, so copy all three parts from the same ZIP.</p>
+<h3>cPanel or your host rejects the key</h3>
+<p>Some older setups don’t accept ECDSA keys. Get a new certificate and choose <b>RSA 2048</b> under <b>More options</b>, then <b>Encryption</b>.</p>
+<h3>The browser still says “not secure”</h3>
+<p>Your page may be loading images or scripts over <code>http://</code>. Change those links to <code>https://</code>. In WordPress, start with both addresses under <b>Settings</b>, then <b>General</b>.</p>
+
+<h2>More guides</h2>
+<ul>
+<li><a href="/free-wildcard-ssl/">How to get a free wildcard SSL certificate</a></li>
+<li><a href="/acme-challenge-404/">How to fix acme-challenge 404 and other errors</a></li>
+<li><a href="/zerossl-alternatives/">Free ZeroSSL alternatives that need no account</a></li>
+</ul>
+
+<p class="note" style="margin-top:56px"><b>Ready?</b> It’s free and there’s no signup. <a href="/">Get your certificate</a>.</p>
+</main>
+<footer><div class="w"><p>Padbird is an independent tool, not affiliated with Let’s Encrypt or cPanel.</p></div></footer>
+</body></html>

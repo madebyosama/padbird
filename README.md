@@ -28,7 +28,7 @@ Getting an SSL certificate was too much hassle. Padbird is for people on shared 
 
 ![The verification step, listing the files to download and the folder to upload them to](assets/verify.png)
 
-**3. Download and install.** Save your key and certificate as a ZIP, then follow the steps for cPanel, Nginx or Apache.
+**3. Download and install.** Save your key and certificate as a ZIP, then follow the steps for cPanel, Nginx or Apache. There’s also a [full cPanel guide](https://padbird.vercel.app/free-ssl-cpanel/), and more on the [blog](https://padbird.vercel.app/blog/).
 
 ![The finished certificate, with a button to download all files](assets/download.png)
 
@@ -95,11 +95,11 @@ Open <http://localhost:8000/?staging>. Adding `?staging` uses Let’s Encrypt’
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmadebyosama%2Fpadbird)
 
-There are no environment variables or build settings. Any static host works if you upload `index.html` and serve it over HTTPS, which browsers require for creating keys.
+There are no environment variables or build settings. Any static host works if you upload the files and serve them over HTTPS, which browsers require for creating keys.
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/madebyosama/padbird/issues). All the code is in `index.html`; please test changes with `?staging` before sending a pull request.
+Found a bug or have an idea? [Open an issue](https://github.com/madebyosama/padbird/issues). The app is all in `index.html`; please test changes with `?staging` before sending a pull request.
 
 ## License
 

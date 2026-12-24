@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Wildcard SSL Certificate, No Signup | Padbird</title>
+<meta name="description" content="Get a free Let’s Encrypt wildcard SSL certificate for all your subdomains. Add two DNS records and download it. No signup or command line needed.">
+<link rel="canonical" href="https://padbird.vercel.app/free-wildcard-ssl/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://padbird.vercel.app/free-wildcard-ssl/">
+<meta property="og:title" content="How to get a free wildcard SSL certificate">
+<meta property="og:description" content="Get a free Let’s Encrypt wildcard SSL certificate for all your subdomains. Add two DNS records and download it. No signup or command line needed.">
+<meta property="og:image" content="https://padbird.vercel.app/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2038%2038%22%3E%3Crect%20width=%2238%22%20height=%2238%22%20rx=%228%22%20fill=%22%23ffd84a%22/%3E%3Cg%20transform=%22translate(3.5%203.5)%22%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%2224%22%20height=%2216%22%20rx=%224%22%20fill=%22%23101418%22/%3E%3Cpath%20d=%22M8%2012V9a7%207%200%200%201%2013-3l6%201-5%203v2%22%20fill=%22none%22%20stroke=%22%23101418%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2215%22%20cy=%2220%22%20r=%223%22%20fill=%22%23ffd84a%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/guide.css"></head><body>
+<header><div class="w">
+<div class="bar"><a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="12" width="24" height="16" rx="4" fill="#101418"/><path d="M8 12V9a7 7 0 0 1 13-3l6 1-5 3v2" fill="none" stroke="#101418" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="#ffd84a"/></svg>Padbird</a><a href="/blog/">Blog</a></div>
+<h1>How to get a free wildcard SSL certificate</h1>
+<p>One certificate for every subdomain, issued by Let’s Encrypt. You’ll add two DNS records and download the files, with no command line.</p>
+<a class="go" href="/">Get your free certificate</a>
+</div></header>
+<main class="w">
+
+<h2>What a wildcard covers</h2>
+<p>A certificate for <code>*.example.com</code> covers one level of subdomains. It doesn’t cover the main domain by itself, so Padbird adds that for you.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Address</th><th scope="col">Covered by Padbird’s wildcard?</th></tr></thead><tbody>
+<tr><td><code>example.com</code></td><td>Yes, added automatically</td></tr>
+<tr><td><code>www.example.com</code></td><td>Yes</td></tr>
+<tr><td><code>shop.example.com</code></td><td>Yes</td></tr>
+<tr><td><code>eu.shop.example.com</code></td><td>No, it’s two levels down</td></tr></tbody></table></div>
+
+<h2>Do you need one?</h2>
+<p>If you only use <code>example.com</code> and <code>www</code>, no. An ordinary certificate covers both and can be verified by uploading files. The same goes for a few fixed subdomains: list them under <b>Other domains</b>.</p>
+<p>A wildcard makes sense when you have many subdomains or add new ones often.</p>
+
+<h2>Step 1: Ask for the wildcard</h2>
+<ol>
+<li>Open <a href="/">Padbird</a>, type <code>*.example.com</code> with your own domain and press <b>Next step</b>.</li>
+<li>Check that <b>All subdomains</b> is on. <b>Add a DNS record</b> is selected for you, because Let’s Encrypt doesn’t allow file verification for wildcards.</li>
+<li>Press <b>Continue</b>.</li>
+</ol>
+
+<h2>Step 2: Add both TXT records</h2>
+<p>Sign in wherever your domain’s DNS is managed. That’s the company your nameservers point to, which may not be your web host. Padbird shows you two records:</p>
+<div class="scroll"><table><thead><tr><th scope="col">Type</th><th scope="col">Name</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><td>TXT</td><td><code>_acme-challenge.example.com</code></td><td>First value from Padbird</td></tr>
+<tr><td>TXT</td><td><code>_acme-challenge.example.com</code></td><td>Second value from Padbird</td></tr></tbody></table></div>
+<p class="note"><b>The names are the same on purpose.</b> One record proves the main domain and the other proves the wildcard. Add both, and don’t replace the first with the second.</p>
+<p>Many DNS providers add your domain to the name for you. If yours does, enter only <code>_acme-challenge</code>.</p>
+
+<h2>Step 3: Verify and download</h2>
+<p>Press <b>Verify my domain</b> and keep the page open. Padbird checks every 15 seconds until both records are visible, then asks Let’s Encrypt for the certificate. New records can take a few minutes, or longer with some providers.</p>
+<p>Download all the files before you close the page, because your private key can’t be recovered later. Padbird then shows you how to install them on cPanel, Nginx or Apache. For cPanel, there’s also a <a href="/free-ssl-cpanel/">step-by-step guide</a>.</p>
+
+<h2>If the records don’t show up</h2>
+<ul>
+<li><b>Doubled name:</b> your provider may have saved <code>_acme-challenge.example.com.example.com</code>. Edit the name to just <code>_acme-challenge</code>.</li>
+<li><b>Wrong provider:</b> records only count at the company your nameservers point to.</li>
+<li><b>Only one record:</b> check that the second didn’t overwrite the first.</li>
+<li><b>Old records:</b> delete <code>_acme-challenge</code> records left from earlier attempts.</li>
+</ul>
+<p>To see what the internet sees, run this on Mac or Linux:</p>
+<p><code>dig +short TXT _acme-challenge.example.com</code></p>
+<p>On Windows:</p>
+<p><code>nslookup -type=TXT _acme-challenge.example.com</code></p>
+
+<h2>Renewing it</h2>
+<p>Let’s Encrypt certificates currently last 90 days. Padbird doesn’t renew them automatically, so you’ll repeat these steps with new records each time. If your DNS provider has an API and you can run commands on a server, a tool such as <a href="https://github.com/acmesh-official/acme.sh">acme.sh</a> can automate it.</p>
+
+<h2>More guides</h2>
+<ul>
+<li><a href="/free-ssl-cpanel/">How to install a free SSL certificate on cPanel</a></li>
+<li><a href="/acme-challenge-404/">How to fix acme-challenge 404 and other errors</a></li>
+<li><a href="/zerossl-alternatives/">Free ZeroSSL alternatives that need no account</a></li>
+</ul>
+
+<p class="note" style="margin-top:56px"><b>Ready?</b> It’s free and there’s no signup. <a href="/">Get your certificate</a>.</p>
+</main>
+<footer><div class="w"><p>Padbird is an independent tool, not affiliated with the companies mentioned here.</p></div></footer>
+</body></html>
