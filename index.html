@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padbird: free SSL certificates</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2038%2038%22%3E%3Crect%20width=%2238%22%20height=%2238%22%20rx=%228%22%20fill=%22%23ffd84a%22/%3E%3Cg%20transform=%22translate(3.5%203.5)%22%3E%3Crect%20x=%223%22%20y=%2212%22%20width=%2224%22%20height=%2216%22%20rx=%224%22%20fill=%22%23101418%22/%3E%3Cpath%20d=%22M8%2012V9a7%207%200%200%201%2013-3l6%201-5%203v2%22%20fill=%22none%22%20stroke=%22%23101418%22%20stroke-width=%223%22%20stroke-linejoin=%22round%22/%3E%3Ccircle%20cx=%2215%22%20cy=%2220%22%20r=%223%22%20fill=%22%23ffd84a%22/%3E%3C/g%3E%3C/svg%3E">
+<meta name="description" content="Get a free Let’s Encrypt SSL certificate in your browser. Enter your domain, prove it’s yours and download the files.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f5f7);--soft:light-dark(#4a545e,#b3bdc7);--line:light-dark(#cfd5db,#39434d);--panel:light-dark(#fff,#1a2027);--code:light-dark(#f1f3f5,#0b0e11);--sun:#ffd84a;--red:light-dark(#c2261a,#ff8f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1200px;margin:auto;padding-inline:20px}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.03em}h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}h3{font-size:20px}
+p{margin:10px 0;max-width:66ch}a{color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:8px;background:transparent;font-weight:700;cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #2467e8;outline-offset:2px}
+pre{margin:8px 0;padding:14px;background:var(--code);border-radius:8px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+section{padding-block:clamp(80px,11vw,144px)}section p{line-height:1.65}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:var(--sun);color:#101418}
+nav{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding-block:14px}
+nav a{padding:10px 0;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+nav .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-size:22px;font-weight:800}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center;padding-block:36px 64px}
+.top p{font-size:18px}#nx{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}#nx svg{flex:none;width:0;height:22px;margin-left:0;opacity:0;transform:translateX(-14px);transition:width .3s cubic-bezier(.2,.8,.3,1),margin .3s cubic-bezier(.2,.8,.3,1),opacity .2s,transform .45s cubic-bezier(.3,1.7,.5,1)}#nx.rdy svg{width:22px;margin-left:10px;opacity:1;transform:none}#nx.rdy:hover svg{transform:translateX(4px)}
+.card{position:relative}.lark{position:absolute;right:24px;top:-45px;width:90px;height:122px;pointer-events:none;z-index:2}.lark svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.lark path{transform-box:fill-box}#s1 h2{padding-right:96px}
+.card{color-scheme:light;background:var(--panel);color:var(--ink);border-radius:16px;padding:28px;--acc:light-dark(#101418,#ffd84a);--tint:light-dark(#fff7d6,#2a2716);--well:light-dark(#f6f7f8,#12171c);--ok:light-dark(#157a3c,#6fd695)}
+.card form{display:grid;gap:18px}.card h2{font-size:30px}.card [tabindex="-1"]{outline:0}
+.top.wide{display:block;padding-block:4px 20px}.wide .intro{display:none}.wide .card{max-width:640px;margin:auto;padding:28px 32px}
+.dom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:6px}.dom input{margin:0!important}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:2px solid var(--line)}.head h2{overflow-wrap:anywhere}.head p{margin:4px 0 0;color:var(--soft);font-weight:600;overflow-wrap:anywhere}
+.badge{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}.badge::before{content:"";width:11px;height:11px;border-radius:50%;background:#f0a500}
+.badge.run::before{background:none;border:3px solid var(--acc);border-right-color:transparent;width:16px;height:16px;animation:sp .9s linear infinite}.badge.ok::before{background:var(--ok)}.badge.bad::before{background:var(--red)}@keyframes sp{to{rotate:1turn}}
+.opts{background:var(--well);border-radius:12px;padding-inline:18px}.opts>div,.opts>label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding-block:10px}.opts>*+*{border-top:2px solid var(--line)}.opts>[hidden]+*{border-top:0}.opts button{white-space:nowrap;flex:none}.card p{font-size:18px}.card small{font-size:15px}
+.opts small{display:block}.opts select{width:auto;margin:0}
+.sw{appearance:none;flex:none;width:48px;height:28px;margin:0;border-radius:14px;background:light-dark(#8a949e,#5a6672);cursor:pointer;position:relative;transition:background .15s}.sw::after{content:"";position:absolute;inset:4px auto 4px 4px;width:20px;border-radius:50%;background:#fff;transition:translate .15s}.sw:checked{background:var(--acc)}.sw:checked::after{translate:20px;background:light-dark(#ffd84a,#101418)}
+#more>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:10px}#more input{margin:0}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}.pick label{position:relative;display:grid;gap:6px;align-content:start;padding:16px;border:2px solid var(--line);border-radius:12px;cursor:pointer}.pick b{display:flex;gap:10px;align-items:center;padding-right:28px}
+.pick input{position:absolute;top:18px;right:16px;width:20px;height:20px;margin:0;accent-color:var(--acc)}.pick label:has(:checked){border-color:var(--acc);background:var(--tint)}.pick label:has(:disabled){opacity:.55;cursor:not-allowed}
+.prog{display:flex;gap:6px;align-items:center;margin:18px 0 14px;font-weight:700;font-size:15px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.y{background:var(--sun)}.prog span{margin-left:8px}
+.pg{min-height:210px;margin-bottom:20px}.pg h3{font-size:24px;outline:0}.pg a.lk{display:block;padding:10px 0;font-weight:600;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.pg a.lk+a.lk{border-top:2px solid var(--line)}.list{max-height:236px;overflow-y:auto}
+.card .go{min-height:54px;font-size:18px}.sv:has([open]) .big{display:none}#s2:has(#mo[open]) fieldset,#mo:not([open]) .cl,#mo[open] .op{display:none}#more{max-height:112px;overflow-y:auto;padding:4px}#more:empty{display:none}.more .opts{margin-top:8px}
+.pg .row{flex-wrap:nowrap;padding-block:8px}.pg .row>span{flex:1 1 0}.wide .opts>div,.wide .opts>label{min-height:56px;padding-block:6px}#s2:has(#mo[open]) .legal{display:none}
+.pg .bar{margin-top:10px}.pg:has(+#st:not(:empty)){min-height:0}.pg .sv .row{padding-block:4px}#more:not(:empty){margin-top:10px}
+.hero{display:flex;min-height:100vh;min-height:100svh}.hero>.w{width:100%;margin-block:0;display:flex;flex-direction:column}.top{flex:1}.top.wide{display:flex;align-items:center}.wide .card{width:100%}#test+.hero{min-height:calc(100svh - 45px)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:2px solid var(--line)}.row:first-of-type{border-top:0}.row>span{flex:1 1 200px;font-weight:600;overflow-wrap:anywhere}.row small{display:block}
+.rec{background:var(--well);border-radius:10px;padding:4px 16px;margin:12px 0}.rec .row{flex-wrap:nowrap}.rec .row>span{flex:1 1 0}.rec code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;font-weight:400;overflow-wrap:anywhere;display:block}
+.card details{border:0;padding:0}.card summary{font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 260px;min-height:50px}
+label,legend{font-weight:700}
+input:not([type=radio],[type=checkbox]),textarea,select{display:block;width:100%;min-height:46px;margin-top:6px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-weight:400;font-size:16px}
+textarea{resize:vertical}fieldset{border:0;margin:0;padding:0}
+small{font-size:14px;color:var(--soft);font-weight:400}.err{color:var(--red);font-weight:700;margin:0}.err:empty{display:none}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:560px){nav{column-gap:14px}nav a{font-size:15px}nav .logo{font-size:20px;gap:8px}.pick,.dom{grid-template-columns:minmax(0,1fr)}.card,.wide .card{padding:22px}.card button:not(.go){padding-inline:12px;font-size:15px}.pg .rec{padding-inline:12px;margin-block:8px}.pg .row{gap:10px;padding-block:6px}.pg .rec code{font-size:13px}.pg small,.card .opts small{font-size:14px;line-height:1.35}.card .opts label:has(select) small,.card .opts>div small{display:none}#more{max-height:62px}.pg{margin-bottom:14px}.lark{right:14px;top:-37px;width:74px;height:100px}#s1 h2{padding-right:70px;font-size:22px}.top:not(.wide){padding-block:8px 20px;gap:36px;align-content:center}.card h2{font-size:25px}.wide .card{padding:18px}.head{padding-bottom:12px}.card p{font-size:16px}.pg h3{font-size:21px}.opts{padding-inline:14px}.pick label{padding:12px}.prog{margin:12px 0 10px}.acts{gap:8px}.acts .go{flex-basis:150px}}
+</style>
+<header class="hero"><div class="w">
+<nav aria-label="Main"><a class="logo" id="home" href="#" aria-label="Padbird, start over"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="12" width="24" height="16" rx="4" fill="#101418"/><path d="M8 12V9a7 7 0 0 1 13-3l6 1-5 3v2" fill="none" stroke="#101418" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="#ffd84a"/></svg>Padbird</a>
+<a href="#how">How it works</a><a href="#renew">Renewal</a><a href="#faq">FAQ</a></nav>
+<div class="top" id="top"><div class="intro">
+<h1>Put HTTPS on your site for free</h1>
+<p>Enter your domain, prove it’s yours and download a Let’s Encrypt certificate. Nothing to install, and no account to create.</p>
+</div>
+<div class="card" id="card">
+<form id="s1" novalidate>
+<div class="lark" aria-hidden="true"><svg id="lk" viewBox="80 -88 236 320"><g transform="translate(180 30) scale(.86) translate(-180 -30)"><path d="M120 130V100a60 60 0 0 1 120 0v30" fill="none" stroke="#101418" stroke-width="20"/><rect x="99" y="122" width="162" height="108" rx="18" fill="#101418"/><circle cx="180" cy="166" r="14" fill="#ffd84a"/><path d="M173 172h14l6 32h-26z" fill="#ffd84a"/></g></svg>
+<svg id="bd" viewBox="80 -88 236 320"><path id="lg" d="M168 8v24M192 8v24" fill="none" stroke="#d8402f" stroke-width="6" stroke-linecap="round"/>
+<path d="M246-46c0-21-15-36-35-36-22 0-33 15-45 31C149-29 122-22 84-24c16 24 46 38 88 38 44 0 74-24 74-60z" fill="#fff"/><path id="wg" d="M200-30c-26-10-54 0-76 14 28 14 68 14 76-14z" fill="#d8402f"/><circle cx="224" cy="-54" r="5.500" fill="#101418"/>
+<path id="ky" d="M286-55a14 14 0 1 0 .1 0zM286-27v62M286 17h13M286 35h17" fill="none" stroke="#101418" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M243-60l37 17-35 13z" fill="#d8402f" stroke="#d8402f" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<h2>Get your certificate</h2>
+<div><label for="dom">Your domain</label><div class="dom"><input id="dom" placeholder="example.com" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e1"><button class="go" id="nx">Next step<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button></div></div>
+<p class="err" id="e1" role="alert"></p>
+<small>Free, and issued by Let’s Encrypt. Your private key is created on this device and never sent anywhere.</small>
+</form>
+<form id="s2" novalidate hidden>
+<div class="head"><h2 id="h2" tabindex="-1"></h2><button type="button" id="back">Change</button></div>
+<fieldset><legend>How do you want to prove it’s yours?</legend><div class="pick">
+<label><b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6m-3 3 3-3 3 3"/></svg>Upload a file</b><small>Your site is online and you can add files to it.</small><input type="radio" name="how" id="mh" value="http" checked></label>
+<label><b><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.5 6-3.500 9c-3-3-3.500-6-3.500-9S9 6 12 3z"/></svg>Add a DNS record</b><small>You can edit DNS where you manage the domain.</small><input type="radio" name="how" id="md" value="dns"></label>
+</div></fieldset>
+<details class="more" id="mo"><summary><span class="op">More options</span><span class="cl">Hide options</span></summary><div class="opts">
+<label id="wwwrow"><span>Include www<small id="wwwn"></small></span><input class="sw" type="checkbox" role="switch" id="www" checked></label>
+<label><span>All subdomains<small id="wildn"></small></span><input class="sw" type="checkbox" role="switch" id="wild"></label>
+<label><span>Encryption<small>Choose RSA only for very old devices</small></span><select id="alg"><option value="ec">ECDSA P-256</option><option value="rsa">RSA 2048</option></select></label>
+<div><span><b>Other domains</b><small>Cover more sites with the same certificate</small></span><button type="button" id="add">Add domain</button></div>
+</div>
+<div id="more"></div></details>
+<p class="err" id="e2" role="alert"></p>
+<div class="acts"><button class="go" id="gen">Continue</button></div>
+<small class="legal">By continuing you accept the <a href="https://letsencrypt.org/repository/" target="_blank" rel="noopener">Let’s Encrypt Subscriber Agreement</a>.</small>
+</form>
+<div id="s3" hidden>
+<div class="head"><div><h2 id="h3" tabindex="-1">Prove it’s yours</h2><p id="ol"></p></div><span class="badge" id="badge">Pending</span></div>
+<div class="prog" id="p3"></div><div class="pg" id="c3"></div>
+<p id="st" role="status"></p>
+<div class="acts"><button type="button" id="b3">Back</button><button type="button" id="skip" hidden>Verify anyway</button><button type="button" class="go" id="n3">Next</button><button type="button" class="go" id="ver">Verify my domain</button><button type="button" class="go" id="again" hidden></button></div>
+</div>
+<div id="s4" hidden>
+<div class="head"><div><h2 id="h4" tabindex="-1">Your certificate is ready</h2><p id="fl"></p></div></div>
+<div class="prog" id="p4"></div><div class="pg" id="c4"></div>
+<p class="err" id="e4" role="alert" style="margin-bottom:14px"></p>
+<div class="acts"><button type="button" id="b4">Back</button><button type="button" class="go" id="n4">Next</button><button type="button" class="go" id="new">Get another certificate</button></div>
+</div>
+</div>
+</div></div></header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar b{margin-right:auto;overflow-wrap:anywhere}
+#inst pre{max-height:280px}#inst{margin-top:14px}.on{background:var(--sun)!important;color:#101418}
+#warn{background:var(--sun);color:#101418;padding:12px 16px;border-radius:8px;font-weight:600;margin-block:12px}
+#st{font-weight:700;margin:0 0 16px}#st:empty{display:none}#st.bad{color:var(--red)}[hidden]{display:none!important}
+#test{background:#101418;color:#ffd84a;padding:10px 20px;font-weight:700;text-align:center}
+</style>
+
+
+<style>
+.steps{list-style:none;margin:clamp(40px,5vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 40px}
+.steps li{border-top:8px solid var(--sun);padding-top:24px}.steps svg{display:block;width:44px;height:44px;margin:4px 0 22px -3px;color:light-dark(#101418,#ffd84a)}.steps p{margin-top:14px;color:var(--soft)}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how"><div class="w"><h2>From plain HTTP to a padlock</h2><ol class="steps">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.600 2.700 3.800 5.700 3.800 9s-1.200 6.300-3.800 9c-2.600-2.700-3.800-5.700-3.800-9S9.400 5.700 12 3z"/></svg><h3>Enter your domains</h3><p>Cover one address, several, or every subdomain with a single certificate.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5.500c0 4.500-3.200 7.800-8 9.500-4.800-1.700-8-5-8-9.500V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></svg><h3>Prove ownership</h3><p>Upload a small file or add a DNS record. Padbird shows you exactly where it goes.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4.500-4.500L12 15l4.500-4.500M4 16v2.500A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500V16"/></svg><h3>Download</h3><p>Let’s Encrypt checks your domain and issues the certificate on this page.</p></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L4 9m0 4a8 8 0 0 0 14.300 4L20 15M4 4.500V9h4.500M20 19.500V15h-4.500"/></svg><h3>Install and renew</h3><p>Follow the steps for cPanel, Nginx or Apache, then add the renewal date to your calendar.</p></li></ol></div></section>
+
+<style>
+#renew{background:light-dark(#101418,#242d36);color:#f3f5f7}#renew .w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 88px;align-items:center}#renew h2{margin-bottom:36px}#renew h3{font-size:24px}#renew #rd{margin-top:32px}#renew #calt{margin:22px 0 12px;font-weight:700}#renew #gcal{background:var(--sun);border-color:var(--sun);color:#101418}
+#renew input{background:#fff;color:#101418;color-scheme:light;max-width:260px}#rd{font-size:clamp(30px,5vw,48px);font-weight:800;line-height:1.1;color:var(--sun);margin:18px 0 4px}
+#renew pre{background:#252c34}#renew button{border-color:#f3f5f7}
+@media(max-width:760px){#renew .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="renew"><div class="w"><div><h2>Know when to renew</h2><label style="display:block;margin-top:20px">Certificate expires on<input type="date" id="exp"></label><p id="rd" aria-live="polite"></p><p id="rn"></p></div>
+<div><h3>Set yourself a reminder</h3><p>To renew, come back, enter the same domains and install the new files. Padbird keeps no record of you, so it can’t email you when the date gets close.</p><p id="calt">Add the date to:</p><div class="cals"><button type="button" id="gcal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Google Calendar</button><button type="button" id="cal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>Apple or Outlook</button></div></div></div></section>
+
+<style>details{border-top:2px solid var(--line);padding-block:6px}summary{min-height:44px;padding-block:10px;font-weight:700;font-size:18px;cursor:pointer}#faq{background:light-dark(#f3f4f6,#101418)}#faq .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px 88px}#faq summary{padding-block:18px;display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none}#faq summary::-webkit-details-marker{display:none}#faq summary::after{content:"";flex:none;width:10px;height:10px;margin:0 5px;border:solid currentColor;border-width:0 3px 3px 0;transform:translateY(-3px) rotate(45deg);transition:transform .28s ease}#faq details{overflow:hidden}#faq [open]:not(.shut)>summary::after{transform:translateY(3px) rotate(225deg)}#faq details p{margin:0 0 24px;color:var(--soft)}@media(max-width:860px){#faq .w{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--sun);color:#101418;padding-block:48px}footer .w{display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between}footer p{margin:0}footer .w{align-items:center}.cals{display:flex;flex-wrap:wrap;gap:12px}.cals button{display:inline-flex;align-items:center;gap:10px}.cals svg{flex:none}.pwl{flex:none;display:flex;align-items:center;min-height:44px}.pwl:hover{opacity:.7}.pw{width:154px;height:auto}</style>
+<section id="faq"><div class="w"><h2>Common questions</h2><div>
+<details open><summary>Who issues the certificate?</summary><p>Let’s Encrypt, a certificate authority that all major browsers trust. Padbird asks for the certificate straight from your browser, so there is no Padbird server in between.</p></details>
+<details><summary>File or DNS record: which should I pick?</summary><p>Pick the file if your site is already online over plain HTTP and you can upload to it. Pick DNS if it isn’t, or if you want to cover all subdomains, since those certificates require it.</p></details>
+<details><summary>What leaves my browser?</summary><p>Your domain names and a signed request go to Let’s Encrypt. If you use a DNS record, Padbird also asks Google Public DNS whether it’s visible yet. Your private key stays on your device. Every certificate, including its domain names, is listed in public logs.</p></details>
+<details><summary>What if verification fails?</summary><p>You’ll see the reason Let’s Encrypt gave. Fix it, then ask for a new file or record, because old ones stop working. Let’s Encrypt limits repeated failures, so check your setup before retrying.</p></details>
+<details><summary>How long does a certificate last?</summary><p>90 days. Let’s Encrypt is shortening this to 64 days for certificates issued from 10 February 2027. Once you get a certificate here, the renewal date is set from it.</p></details>
+<details><summary>ECDSA or RSA?</summary><p>ECDSA is smaller and faster, and suits every current browser. Choose RSA if you must support very old devices or a host that rejects ECDSA keys.</p></details>
+<details><summary>What if I lose the private key?</summary><p>Get a new certificate here, which comes with a new key. If someone else may have the key, revoke the old certificate as well.</p></details>
+<details><summary>Does “all subdomains” include the main domain?</summary><p>A wildcard alone doesn’t, so Padbird adds both. It covers one level: shop.example.com, but not eu.shop.example.com.</p></details>
+</div></div></section>
+<footer><div class="w"><a class="pwl" href="https://madebyosama.com" target="_blank" rel="noopener" aria-label="Powered by madebyosama.com (opens in a new tab)"><svg class="pw" aria-hidden="true" width="122" height="19" viewBox="0 0 122 19" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M82 2.89306C82 1.29526 83.3108 0 84.9278 0C86.5448 0 87.8557 1.29526 87.8557 2.89306V15.2919C87.8557 16.8897 86.5448 18.1849 84.9278 18.1849C83.3108 18.1849 82 16.8897 82 15.2919V2.89306Z" fill="black"/>
+<path d="M94.5474 2.89306C94.5474 1.29527 93.2365 0 91.6195 0C90.0026 0 88.6917 1.29527 88.6917 2.89306V15.2919C88.6917 16.8897 90.0026 18.1849 91.6195 18.1849C93.2365 18.1849 94.5474 16.8897 94.5474 15.2919V2.89306Z" fill="black"/>
+<path d="M101.239 2.89306C101.239 1.29527 99.9283 0 98.3113 0C96.6943 0 95.3834 1.29527 95.3834 2.89306V15.2919C95.3834 16.8897 96.6943 18.1849 98.3113 18.1849C99.9283 18.1849 101.239 16.8897 101.239 15.2919V2.89306Z" fill="black"/>
+<path d="M122 9.01733C122 4.0372 117.914 0 112.874 0C107.834 0 103.749 4.0372 103.749 9.01733C103.749 13.9975 107.834 18.0347 112.874 18.0347C117.914 18.0347 122 13.9975 122 9.01733ZM116.601 9.09271C116.601 7.10065 114.967 5.48578 112.951 5.48578C110.935 5.48578 109.301 7.10065 109.301 9.09271C109.301 11.0848 110.935 12.6996 112.951 12.6996C114.967 12.6996 116.601 11.0848 116.601 9.09271Z" fill-rule="evenodd" clip-rule="evenodd" fill="black"/>
+<path d="M70.617 10.412L67.701 5.40802H68.673L70.797 9.11602C70.893 9.29602 70.965 9.44002 71.049 9.63202C71.157 9.41602 71.157 9.41602 71.313 9.11602L73.413 5.40802H74.361L71.481 10.412V14H70.617V10.412Z" fill="black"/>
+<path d="M61.3477 14V5.40802H64.4917C66.1477 5.40802 67.1677 6.24802 67.1677 7.62802C67.1677 8.63602 66.7237 9.32002 65.8357 9.66802C66.8317 9.99202 67.3357 10.688 67.3357 11.744C67.3357 13.124 66.3037 14 64.6717 14H61.3477ZM64.4797 6.17602H62.2117V9.32002H64.5877C65.6677 9.32002 66.2797 8.72002 66.2797 7.70002C66.2797 6.74002 65.6317 6.17602 64.4797 6.17602ZM64.6717 10.076H62.2117V13.22H64.6717C65.7997 13.22 66.4597 12.632 66.4597 11.636C66.4597 10.664 65.7877 10.076 64.6717 10.076Z" fill="black"/>
+<path d="M52.1629 14H49.5469V5.40802H52.1389C54.7309 5.40802 56.4589 7.13602 56.4589 9.70402C56.4589 12.272 54.7429 14 52.1629 14ZM52.1029 6.20002H50.4109V13.208H52.1269C54.2269 13.208 55.5709 11.84 55.5709 9.70402C55.5709 7.55602 54.2269 6.20002 52.1029 6.20002Z" fill="black"/>
+<path d="M47.7925 14H42.6445V5.40802H47.7805V6.20002H43.5085V9.29602H47.3845V10.076H43.5085V13.208H47.7925V14Z" fill="black"/>
+<path d="M35.8328 14H34.9688V5.40802H38.1728C39.9128 5.40802 40.9688 6.36802 40.9688 7.89202C40.9688 9.12802 40.3208 9.99202 39.2168 10.292L41.0528 14H40.0928L38.3408 10.436H35.8328V14ZM35.8328 6.18802V9.65602H38.1968C39.3848 9.65602 40.0807 9.00802 40.0807 7.91602C40.0807 6.80002 39.3488 6.18802 38.1728 6.18802H35.8328Z" fill="black"/>
+<path d="M33.2144 14H28.0664V5.40802H33.2024V6.20002H28.9304V9.29602H32.8064V10.076H28.9304V13.208H33.2144V14Z" fill="black"/>
+<path d="M18.0162 14L15.4602 5.40802H16.3602L18.1002 11.312C18.2202 11.732 18.3282 12.164 18.4362 12.728C18.5802 12.104 18.7002 11.732 18.8322 11.312L20.7042 5.40802H21.6042L23.4762 11.312C23.6082 11.744 23.7282 12.176 23.8602 12.728C23.9922 12.068 24.1002 11.648 24.1962 11.324L25.9722 5.40802H26.8482L24.2682 14H23.4522L21.1482 6.70402L18.8442 14H18.0162Z" fill="black"/>
+<path d="M15.0271 9.70401C15.0271 12.308 13.3351 14.144 10.9351 14.144C8.52309 14.144 6.84309 12.308 6.84309 9.70401C6.84309 7.10001 8.53509 5.25201 10.9351 5.25201C13.3471 5.25201 15.0271 7.08801 15.0271 9.70401ZM14.1391 9.70401C14.1391 7.55601 12.8311 6.09201 10.9351 6.09201C9.03909 6.09201 7.74309 7.55601 7.74309 9.70401C7.74309 11.852 9.03909 13.316 10.9351 13.316C12.8311 13.316 14.1391 11.84 14.1391 9.70401Z" fill="black"/>
+<path d="M3.276 10.844H0.864V14H0V5.40802H3.276C4.932 5.40802 5.976 6.48802 5.976 8.10802C5.976 9.66802 4.92 10.844 3.276 10.844ZM3.156 6.18802H0.864V10.064H3.108C4.356 10.064 5.076 9.27202 5.076 8.09602C5.076 6.90802 4.344 6.18802 3.156 6.18802Z" fill="black"/>
+</svg></a><p>Padbird is an independent tool, not affiliated with Let’s Encrypt.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),enc=new TextEncoder();
+/*CRYPTO*/
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){o.set(x,i);i+=x.length}return o};
+const der=(tag,...b)=>{const c=cat(...b),n=c.length,l=n<128?[n]:n<256?[129,n]:[130,n>>8,n&255];return cat([tag,...l],c)};
+const hex=s=>Uint8Array.from(s.match(/../g),h=>parseInt(h,16));
+const pem=(t,b)=>`-----BEGIN ${t}-----\n${btoa(Array.from(b,c=>String.fromCharCode(c)).join('')).match(/.{1,64}/g).join('\n')}\n-----END ${t}-----\n`;
+const int=b=>{let i=0;while(i<b.length-1&&!b[i])i++;b=b.slice(i);return der(2,b[0]>127?[0]:[],b)};
+async function makeCsr(names,type){
+  const ec=type==='ec',alg=ec?{name:'ECDSA',namedCurve:'P-256'}:{name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'};
+  const k=await crypto.subtle.generateKey(alg,true,['sign','verify']);
+  const spki=new Uint8Array(await crypto.subtle.exportKey('spki',k.publicKey)),p8=new Uint8Array(await crypto.subtle.exportKey('pkcs8',k.privateKey));
+  const cn=names[0].length<65?der(0x31,der(0x30,hex('0603550403'),der(12,enc.encode(names[0])))):[];
+  const san=der(0x30,hex('0603551d11'),der(4,der(0x30,...names.map(n=>der(0x82,enc.encode(n))))));
+  const info=der(0x30,[2,1,0],der(0x30,cn),spki,der(0xa0,der(0x30,hex('06092a864886f70d01090e'),der(0x31,der(0x30,san)))));
+  let sig=new Uint8Array(await crypto.subtle.sign(ec?{name:'ECDSA',hash:'SHA-256'}:'RSASSA-PKCS1-v1_5',k.privateKey,info));
+  if(ec)sig=der(0x30,int(sig.slice(0,32)),int(sig.slice(32)));
+  const sa=der(0x30,hex(ec?'06082a8648ce3d040302':'06092a864886f70d01010b0500'));
+  return{key:pem('PRIVATE KEY',p8),csr:der(0x30,info,sa,der(3,[0],sig))};
+}
+function clean(s){
+  s=s.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/[/:?#].*$/,'').replace(/\.$/,'');
+  const w=s.startsWith('*.');if(w)s=s.slice(2);
+  try{s=new URL('http://'+s).hostname}catch{return null}
+  if(s.length>250||/^[\d.]+$/.test(s)||!/^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(s))return null;
+  return(w?'*.':'')+s;
+}
+/*ACME: talks to Let's Encrypt directly. Add ?staging to the address to test without using up real limits.*/
+const STAGING=new URLSearchParams(location.search).has('staging');
+const CA=STAGING?'https://acme-staging-v02.api.letsencrypt.org/directory':'https://acme-v02.api.letsencrypt.org/directory';
+const b64=b=>btoa(Array.from(b,c=>String.fromCharCode(c)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const sha=async t=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(t))));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let acct=null;
+async function net(url,o){try{return await fetch(url,{cache:'no-store',...o})}catch{throw Error('Couldn’t reach Let’s Encrypt. Check your internet connection, then try again.')}}
+async function post(a,url,payload){
+  for(let i=0;;i++){
+    if(!a.nonce)a.nonce=(await net(a.dir.newNonce,{method:'HEAD'})).headers.get('Replay-Nonce');
+    const head=b64(enc.encode(JSON.stringify({alg:'ES256',...(a.kid?{kid:a.kid}:{jwk:a.jwk}),nonce:a.nonce,url}))),body=payload===null?'':b64(enc.encode(JSON.stringify(payload)));
+    a.nonce=null;
+    const sig=b64(new Uint8Array(await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},a.key,enc.encode(head+'.'+body))));
+    const r=await net(url,{method:'POST',headers:{'Content-Type':'application/jose+json'},body:JSON.stringify({protected:head,payload:body,signature:sig})});
+    a.nonce=r.headers.get('Replay-Nonce');
+    const text=await r.text();let data=text;try{data=JSON.parse(text)}catch{}
+    if(r.ok)return{data,loc:r.headers.get('Location')};
+    if(/badNonce$/.test(data.type)&&i<4)continue;
+    throw Error(reason(data));
+  }
+}
+// Plain-language errors. The full text from Let's Encrypt goes to the browser console.
+function reason(p,t){
+  const e=p?.subproblems?.[0]||p||{},kind=String(p?.type||e.type||'').split(':').pop(),d=String(e.detail||p?.detail||''),site=t?.domain||'your domain',dns=t?.kind==='dns';
+  if(d)console.warn('Let’s Encrypt:',p.type,d);
+  if(kind==='rateLimited'){const m=d.match(/retry after (\d{4}-\d\d-\d\d)[T ](\d\d:\d\d:\d\d)/i);return'Too many tries. '+(m?`Try again after ${new Date(m[1]+'T'+m[2]+'Z').toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'})}.`:'Wait an hour, then try again.')}
+  if(kind==='caa')return`${site} has a CAA record in its DNS that blocks Let’s Encrypt.`;
+  if(kind==='rejectedIdentifier')return'Let’s Encrypt can’t issue a certificate for this domain. Check the spelling.';
+  if(/serverInternal|badNonce/.test(kind))return'Let’s Encrypt is having a problem. Try again in a few minutes.';
+  if(t){
+    if(dns)return/incorrect txt/i.test(d)?`The DNS record for ${site} has the wrong value.`:`We couldn’t find the DNS record for ${site}.`;
+    if(/\b404\b/.test(d))return`We couldn’t find the file on ${site}.`;
+    if(/key authorization/i.test(d))return`The file on ${site} has the wrong contents.`;
+    if(kind==='dns')return`${site} isn’t pointing to a website yet.`;
+    if(/connection|tls/.test(kind))return`We couldn’t connect to ${site}. Check that your site is online.`;
+    if(/invalid response/i.test(d))return`${site} didn’t show the file. Check that the link opens.`;
+    return`We couldn’t verify ${site}.`;
+  }
+  return'Something went wrong. Try again in a few minutes.';
+}
+async function login(){
+  if(acct)return acct;
+  const r=await net(CA);if(!r.ok)throw Error('Let’s Encrypt isn’t available right now. Try again in a few minutes.');
+  const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']),j=await crypto.subtle.exportKey('jwk',k.publicKey);
+  const a={dir:await r.json(),key:k.privateKey,jwk:{crv:j.crv,kty:j.kty,x:j.x,y:j.y}};
+  a.thumb=await sha(JSON.stringify(a.jwk));
+  a.kid=(await post(a,a.dir.newAccount,{termsOfServiceAgreed:true})).loc;
+  return acct=a;
+}
+async function order(names,type){
+  const a=await login(),o=await post(a,a.dir.newOrder,{identifiers:names.map(value=>({type:'dns',value}))}),todo=[];
+  for(const url of o.data.authorizations){
+    const z=(await post(a,url,null)).data;if(z.status==='valid')continue;
+    const c=z.challenges.find(c=>c.type===type+'-01');if(!c)throw Error(`${z.identifier.value} can’t be verified this way. Choose the other method.`);
+    const text=c.token+'.'+a.thumb;
+    todo.push({url,chal:c.url,domain:z.identifier.value,wild:!!z.wildcard,token:c.token,text,txt:await sha(text)});
+  }
+  return{a,url:o.loc,finalize:o.data.finalize,todo};
+}
+// Safe to call again after a dropped connection: it picks up where the order left off
+async function issue(j,say){
+  const{a}=j,stop=Date.now()+150e3,late=()=>{if(Date.now()>stop)throw Error('Let’s Encrypt is still working on it. Wait a minute, then press the button again.')};
+  for(const t of j.todo){const z=(await post(a,t.url,null)).data,c=z.challenges.find(c=>c.url===t.chal);if(z.status==='pending'&&c?.status==='pending')await post(a,t.chal,{})}
+  for(const t of j.todo)for(;;){
+    say(`Checking ${t.domain}…`);
+    const z=(await post(a,t.url,null)).data;if(z.status==='valid')break;
+    if(z.status!=='pending'){const e=z.challenges.find(c=>c.error);j.dead=true;throw Error(e?reason(e.error,{domain:t.domain,kind:e.type.slice(0,-3)}):'This took too long, so the request expired.')}
+    late();await wait(2000);
+  }
+  for(;;){
+    const o=(await post(a,j.url,null)).data;
+    if(o.status==='valid')return(await post(a,o.certificate,null)).data;
+    if(o.status==='invalid'){j.dead=true;throw Error(reason(o.error))}
+    say('Issuing your certificate…');
+    if(o.status==='ready')await post(a,j.finalize,{csr:b64(j.csr)});
+    late();await wait(1500);
+  }
+}
+function dates(cert){
+  const b=Uint8Array.from(atob(cert.replace(/-----[^-]+-----|\s/g,'')),c=>c.charCodeAt(0));
+  const at=i=>{let n=b[i+1],h=2;if(n>127){const k=n&127;n=0;for(let x=0;x<k;x++)n=n*256+b[i+2+x];h+=k}return{tag:b[i],s:i+h,e:i+h+n}};
+  let p=at(at(0).s).s;if(b[p]===0xa0)p=at(p).e;
+  for(let i=0;i<3;i++)p=at(p).e; // serial, algorithm, issuer
+  const v=at(p),x=at(v.s),y=at(x.e),d=t=>{let q=String.fromCharCode(...b.slice(t.s,t.e));if(t.tag===23)q=(+q.slice(0,2)<50?'20':'19')+q;return new Date(q.replace(/(....)(..)(..)(..)(..)(..)Z/,'$1-$2-$3T$4:$5:$6Z'))};
+  return[d(x),d(y)];
+}
+function zip(files){
+  const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0)}return~c>>>0},le=(n,v)=>Array.from({length:n},(_,i)=>v>>>8*i&255);
+  const parts=[],dir=[];let at=0;
+  for(const[name,text]of files){
+    const n=enc.encode(name),d=enc.encode(text),h=[...le(2,20),...le(2,0x800),...le(2,0),...le(2,0),...le(2,33),...le(4,crc(d)),...le(4,d.length),...le(4,d.length),...le(2,n.length),0,0];
+    parts.push([0x50,0x4b,3,4,...h],n,d);dir.push([0x50,0x4b,1,2,...le(2,20),...h,...le(10,0),...le(4,at)],n);at+=30+n.length+d.length;
+  }
+  const c=cat(...dir);return cat(...parts,c,[0x50,0x4b,5,6,0,0,0,0,...le(2,files.length),...le(2,files.length),...le(4,c.length),...le(4,at),0,0]);
+}
+/*END*/
+function save(name,data,type='application/octet-stream'){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1e4);
+}
+function block(name,text){
+  const d=document.createElement('div'),b=document.createElement('div'),n=document.createElement('b'),c=document.createElement('button'),p=document.createElement('pre');
+  b.className='bar';n.textContent=name;c.type='button';c.textContent='Copy';c.setAttribute('aria-label','Copy '+name);p.textContent=text;p.tabIndex=0;
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent='Copied'}catch{getSelection().selectAllChildren(p);c.textContent='Selected: press copy'}setTimeout(()=>c.textContent='Copy',2000)};
+  b.append(n);b.append(c);d.append(b,p);return d;
+}
+const para=t=>{const p=document.createElement('p');p.textContent=t;return p};
+let cur=null,srv='cPanel',lead=30;
+const SERVERS=['cPanel','Nginx','Apache'];
+function install(rows){
+  const{names,file}=cur,m=names[0],h=names.join(' '),dir='/etc/ssl/'+file,tabs=el('div',{className:'bar'},...SERVERS.map(x=>{const b=el('button',{type:'button',textContent:x,className:x===srv?'on':'',onclick:()=>{srv=x;finish(1);[...$('c4').querySelectorAll('.bar button')].find(b=>b.textContent===x).focus()}});b.setAttribute('aria-pressed',x===srv);return b}));
+  if(srv==='cPanel')return[['Install it',tabs,para('In cPanel, open SSL/TLS, then Manage SSL sites. Paste these three in and press Install.'),...rows]];
+  const move=['Move the files into place',para('Upload your saved files to the server, then run this in the same folder.'),block('Command',`sudo mkdir -p ${dir}\nsudo cp ${file}.key ${file}-fullchain.pem ${dir}/\nsudo chmod 600 ${dir}/${file}.key`)],pick=['Install it',tabs,para(`The next screens give you the ${srv} commands and settings to copy.`)];
+  return srv==='Nginx'?[pick,move,['Add this to your site settings',block('Server block',`server {\n    listen 443 ssl;\n    server_name ${h};\n\n    ssl_certificate     ${dir}/${file}-fullchain.pem;\n    ssl_certificate_key ${dir}/${file}.key;\n    ssl_protocols       TLSv1.2 TLSv1.3;\n\n    root /var/www/html;\n}`)],['Turn it on',para('This checks your settings, then reloads Nginx.'),block('Command','sudo nginx -t && sudo systemctl reload nginx')]]
+  :[pick,move,['Add this to your site settings',block('Virtual host',`<VirtualHost *:443>\n    ServerName ${m}\n${names.length>1?`    ServerAlias ${names.slice(1).join(' ')}\n`:''}    DocumentRoot /var/www/html\n\n    SSLEngine on\n    SSLCertificateFile    ${dir}/${file}-fullchain.pem\n    SSLCertificateKeyFile ${dir}/${file}.key\n</VirtualHost>`)],['Turn it on',para('This checks your settings, then reloads Apache.'),block('Command','sudo a2enmod ssl\nsudo apachectl configtest && sudo systemctl reload apache2')]];
+}
+const el=(tag,o={},...kids)=>{const e=Object.assign(document.createElement(tag),o);e.append(...kids);return e};
+const copy=(text,what,done)=>{const b=el('button',{type:'button',textContent:'Copy'});b.setAttribute('aria-label','Copy '+what);b.onclick=async()=>{try{await navigator.clipboard.writeText(text);done?.();b.textContent='Copied'}catch{b.textContent='Couldn’t copy'}setTimeout(()=>b.textContent='Copy',2000)};return b};
+const load=(name,text,done)=>{const b=el('button',{type:'button',textContent:'Download'});b.setAttribute('aria-label','Download '+name);b.onclick=()=>{save(name,text);done?.()};return b};
+const rec=(k,v,...b)=>el('div',{className:'row'},el('span',{},el('small',{textContent:k}),el('code',{textContent:v})),...b);
+const short=n=>n.length>3?`${n[0]} and ${n.length-1} more`:n.join(', ');
+// One step per screen
+const pos={3:0,4:0};let pages={3:[],4:[]};
+function page(k,at,focus=true){
+  const all=pages[k],[title,...body]=all[pos[k]=at],h=el('h3',{textContent:title,tabIndex:-1});
+  $('c'+k).replaceChildren(h,...body);
+  $('p'+k).hidden=all.length<2;$('p'+k).replaceChildren(...all.map((_,i)=>el('i',{className:i<=at?'y':''})),el('span',{textContent:`Step ${at+1} of ${all.length}`}));
+  const last=at===all.length-1;$('n'+k).hidden=last;$(k===3?'ver':'new').hidden=!last;if(k===4)$('b4').hidden=!at;
+  if(focus){h.focus({preventScroll:true});scrollTo(0,0)}
+}
+const say=(t,bad)=>{$('st').textContent=t;$('st').className=bad?'bad':''};
+const badge=(t,c='')=>{$('badge').textContent=t;$('badge').className='badge '+c};
+let base='',run=0;
+function go(n){
+  for(const i of[1,2,3,4])$('s'+i).hidden=i!==n;
+  $('top').classList.toggle('wide',n>1);(n>1?$('h'+n):$('dom')).focus({preventScroll:true});scrollTo(0,0);
+}
+$('s1').onsubmit=e=>{
+  e.preventDefault();const raw=$('dom').value.trim(),d=clean(raw);
+  $('e1').textContent=d?'':raw?`“${raw}” isn’t a valid domain. Use a form like example.com.`:'Enter your domain, such as example.com.';if(!d){$('dom').focus();return}
+  const was=base,p=d.replace(/^\*\./,'').split('.');base=p.join('.');
+  if(base!==was){$('www').checked=p.length===2||p.length===3&&p[1].length<4;$('wild').checked=d[0]==='*'} // no www by default on subdomains
+  else if(d[0]==='*')$('wild').checked=true;
+  $('h2').textContent=base;$('wwwn').textContent='www.'+base;$('wildn').textContent=`Everything like shop.${base}. Needs a DNS record.`;$('e2').textContent='';$('mo').open=d[0]==='*';sync();go(2);
+};
+function sync(){const w=$('wild').checked;$('wwwrow').hidden=w||base.startsWith('www.');$('mh').disabled=w;if(w)$('md').checked=true}
+$('wild').onchange=sync;const ready=()=>$('nx').classList.toggle('rdy',!!clean($('dom').value));$('s1').oninput=()=>{$('e1').textContent='';ready()};ready();$('s2').addEventListener('input',()=>$('e2').textContent='');
+$('back').onclick=()=>go(1);
+$('add').onclick=()=>{
+  const i=el('input',{placeholder:'shop.example.com',autocomplete:'off',spellcheck:false}),x=el('button',{type:'button',textContent:'Remove'}),r=el('div',{},i,x);
+  i.setAttribute('aria-label','Other domain');i.autocapitalize='none';x.onclick=()=>{r.remove();$('add').focus()};$('more').append(r);i.focus();
+};
+$('s2').onsubmit=async e=>{
+  e.preventDefault();$('e2').textContent='';
+  const set=new Set([base]);
+  if($('wild').checked)set.add('*.'+base);else if($('www').checked&&!base.startsWith('www.'))set.add('www.'+base);
+  for(const i of $('more').querySelectorAll('input')){
+    for(const v of i.value.split(/[\s,]+/).filter(Boolean)){const d=clean(v);if(!d){$('mo').open=true;$('e2').textContent=`“${v}” isn’t a valid domain. Use a form like example.com.`;i.focus();return}set.add(d)}
+  }
+  // A wildcard already covers its one-level subdomains
+  const names=[...set].filter(n=>n[0]==='*'||!set.has('*.'+n.split('.').slice(1).join('.')));
+  if(names.length>100){$('e2').textContent='One certificate can cover up to 100 names. Remove some and try again.';return}
+  if(names.some(n=>n[0]==='*')&&$('mh').checked){$('md').checked=true;$('e2').textContent='Covering all subdomains needs a DNS record, so we’ve switched you to that. Press Continue again.';return}
+  const b=$('gen');b.disabled=$('back').disabled=true;b.textContent='Contacting Let’s Encrypt…';
+  try{await start(names,base,$('md').checked?'dns':'http',$('alg').value)}catch(x){$('e2').textContent=x.message}
+  b.disabled=$('back').disabled=false;b.textContent='Continue';
+};
+async function start(names,file,type,alg){
+  const id=run;let r;try{r=await makeCsr(names,alg)}catch{throw Error('This browser couldn’t create the key. Open the page over HTTPS in an up-to-date browser.')}
+  const o=await order(names,type);if(run!==id)return;cur={...o,...r,names,file,type,alg};show();
+}
+function show(){
+  const{names,type,todo}=cur,many=todo.length>1,box=(...k)=>el('div',{className:'rec list'},...k),note=t=>el('small',{textContent:t});
+  $('ol').textContent=short(names);badge('Pending');say('');
+  $('skip').hidden=$('again').hidden=true;$('ver').disabled=$('b3').disabled=false;
+  const dir='.well-known/acme-challenge/';
+  if(!todo.length)pages[3]=[['You’re already verified',para('There’s nothing to add this time. Just press the button below.')]];
+  else if(type==='dns')pages[3]=[...todo.map((t,i)=>[many?`Add TXT record ${i+1} of ${todo.length}`:'Add this TXT record',para('Add it where you manage your domain’s DNS.'),box(rec('Name','_acme-challenge.'+t.domain,copy('_acme-challenge.'+t.domain,'record name')),rec('Value',t.txt,copy(t.txt,'record value'))),
+      note(todo.slice(0,i).some(x=>x.domain===t.domain)?'This has the same name as an earlier record. Keep both.':'If your provider adds your domain to the name for you, leave the domain off.')]),
+    ['Verify your domain',para('Press the button. Padbird waits for your DNS change to appear, then gets your certificate.')]];
+  else pages[3]=[
+    [many?`Upload these ${todo.length} files`:'Upload this file',box(...todo.map((t,i)=>rec(many?`File ${i+1}`:'File',t.token,load(t.token,t.text)))),el('div',{className:'rec'},rec('Path','public_html/'+dir,copy('public_html/'+dir,'path'))),
+      note('public_html is your main website folder. Create the other two if they’re missing.')],
+    ['Check that it worked',para(`Open ${many?'each link':'the link'}. You should see a line of random letters.`),el('div',{className:'list'},...todo.map(t=>el('a',{className:'lk',href:`http://${t.domain}/${dir}${t.token}`,target:'_blank',rel:'noopener',textContent:`http://${t.domain}/${dir}${t.token}`}))),
+      note('If the page isn’t found, check the path and file name.')]];
+  go(3);page(3,0);
+}
+async function missing(j){
+  const out=[];
+  for(const t of j.todo){
+    try{
+      const r=await fetch(`https://dns.google/resolve?type=TXT&name=_acme-challenge.${t.domain}`,{cache:'no-store'}),d=await r.json();
+      if(!(d.Answer||[]).some(x=>x.type===16&&x.data.replace(/["\s]/g,'')===t.txt))out.push(t.wild?'*.'+t.domain:t.domain);
+    }catch{} // lookup unavailable: let Let's Encrypt decide
+  }
+  return out;
+}
+async function verify(force){
+  const j=cur,id=++run,live=()=>run===id;
+  $('ver').disabled=true;$('skip').hidden=true;badge('Checking','run');
+  try{
+    // Wait for DNS first, because a failed check at Let's Encrypt means new records
+    if(j.type==='dns'&&!force&&!j.sent){
+      say('Looking for your DNS records…');
+      for(const end=Date.now()+9e5;;){
+        const m=await missing(j);if(!live())return;if(!m.length)break;
+        $('skip').hidden=false;
+        if(Date.now()>end)throw Error(`The record for ${m.join(' and ')} still isn’t visible. Check the name and value, then try again.`);
+        badge('Waiting for DNS','run');say(`The record for ${m.join(' and ')} isn’t visible yet. Keep this page open and we’ll carry on when it appears.`);
+        await wait(15e3);if(!live())return;
+      }
+    }
+    j.sent=true;$('skip').hidden=true;$('b3').disabled=true;badge('Checking','run');
+    const pem=await issue(j,say);if(!live())return;done(j,pem.match(/-----BEGIN CERTIFICATE-----[^]+?-----END CERTIFICATE-----/g).map(x=>x+'\n'));
+  }catch(x){
+    if(!live())return;
+    badge('Not verified','bad');say(x.message,true);
+    if(j.dead){$('ver').hidden=true;$('again').hidden=false;$('again').textContent=j.type==='dns'?'Get new records':'Get new files'}
+  }finally{if(live())$('ver').disabled=$('b3').disabled=false}
+}
+function done(j,list){
+  const f=j.file,[from,to]=dates(list[0]);j.cert=true;
+  j.files=[[f+'.key',j.key,'Private key'],[f+'-cert.pem',list[0],'Certificate'],[f+'-chain.pem',list.slice(1).join(''),'CA bundle'],[f+'-fullchain.pem',list.join(''),'Certificate and CA bundle']];
+  lead=Math.max(1,Math.round((to-from)/864e5/3));$('exp').value=iso(to);plan();j.to=to;
+  $('fl').textContent=short(j.names);$('e4').textContent='';go(4);finish(0);
+}
+function finish(at){
+  const j=cur,f=j.file,to=j.to,saved=()=>{j.saved=true;$('e4').textContent=''},nice=d=>d.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),[K,C,B]=j.files;
+  const cp=([,t,d],i)=>el('div',{className:'row'},el('span',{textContent:d}),copy(t,d.toLowerCase()));
+  pages[4]=[
+    ['Save your files',el('div',{className:'sv'},el('div',{className:'big'},el('p',{id:'warn',textContent:'Do this before you close the page. Your files can’t be recovered later.'}),el('button',{type:'button',className:'go',id:'zip',textContent:'Download all files',onclick:()=>{save(f+'-ssl.zip',zip(j.files),'application/zip');saved()}})),
+      el('details',{},el('summary',{textContent:'Download one at a time'}),...j.files.map(([n,t,d],i)=>el('div',{className:'row'},el('span',{},d,el('small',{textContent:n})),load(n,t,i?null:saved)))))],
+    ...install([cp(C),cp(K),cp(B)]),
+    ['Remember to renew',para(`Your certificate is valid until ${nice(to)}. Come back and do this again around ${nice(new Date(to.getFullYear(),to.getMonth(),to.getDate()-lead))}.`),el('div',{className:'cals'},...['gcal','cal'].map(i=>el('button',{type:'button',innerHTML:$(i).innerHTML,onclick:()=>$(i).click()}))),
+      ...(j.todo.length?[para(j.type==='dns'?'You can now delete the TXT records you added.':'You can now delete the files you uploaded to verify your domain.')]:[])]];
+  page(4,at);
+}
+const unsaved=t=>{if(cur.saved||cur.warned)return false;cur.warned=true;$('e4').textContent=t;return true};
+$('n3').onclick=()=>page(3,pos[3]+1);
+$('b3').onclick=()=>{run++;if(!pos[3]||cur.dead){cur=null;go(2);return}badge('Pending');say('');$('skip').hidden=true;$('ver').disabled=false;page(3,pos[3]-1)};
+$('n4').onclick=()=>{if(!pos[4]&&unsaved('Download your files first, or press Next again to skip.'))return;$('e4').textContent='';page(4,pos[4]+1)};
+$('b4').onclick=()=>page(4,pos[4]-1);
+const reset=()=>{run++;cur=null;$('more').replaceChildren();$('alg').value='ec';$('mh').disabled=false;$('mh').checked=true;$('e1').textContent='';$('dom').value='';ready();base='';go(1)};
+$('ver').onclick=()=>verify();$('skip').onclick=()=>verify(true);
+$('new').onclick=()=>{if(!cur.saved&&!confirm('You haven’t saved your private key. Discard it?'))return;reset()};
+$('again').onclick=async()=>{const{names,file,type,alg}=cur,b=$('again');b.disabled=$('b3').disabled=true;badge('Pending');say('Getting new details…');try{await start(names,file,type,alg)}catch(x){say(x.message,true)}b.disabled=$('b3').disabled=false};
+addEventListener('beforeunload',e=>{if(cur&&!cur.saved)e.preventDefault()});
+if(STAGING){const d=document.createElement('div');d.id='test';d.textContent='Test mode: browsers won’t trust these certificates';document.body.prepend(d)}
+// The lock pops in, then the bird flies over in an arc and lands on it
+function flyIn(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(const i of['bd','lk','wg','lg','ky'])$(i).getAnimations().forEach(a=>a.cancel());
+  const b=$('bd'),q=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,fly=2300,wait=650,land=wait+fly,N=48,pop='cubic-bezier(.3,1.6,.5,1)';
+  const P=[[-140-q.x,H*.6-q.y],[W*.3-q.x,-H*.12-q.y],[-30,-Math.min(260,q.y+40)],[0,0]],at=(t,k)=>(1-t)**3*P[0][k]+3*t*(1-t)**2*P[1][k]+3*t*t*(1-t)*P[2][k]+t**3*P[3][k];
+  const path=Array.from({length:N+1},(_,i)=>{
+    const u=i/N,t=1-(1-u)**1.7,e=.01,tilt=Math.atan2(at(Math.min(1,t+e),1)-at(t-e,1),at(Math.min(1,t+e),0)-at(t-e,0))*180/Math.PI;
+    return{transform:`translate(${at(t,0)}px,${at(t,1)}px) rotate(${Math.max(-28,Math.min(16,tilt*.5))*Math.min(1,(1-u)*5)}deg) scale(${1.5-.5*t})`};
+  });
+  b.animate(path,{duration:fly,delay:wait,fill:'backwards'});
+  $('lk').style.transformOrigin='42% 91%';
+  $('lk').animate([{transform:'scale(0)'},{transform:'scale(1)'}],{duration:520,delay:150,easing:pop,fill:'backwards'});
+  $('lk').animate([{transform:'none'},{transform:'scale(1.06,.9)',offset:.3},{transform:'scale(.98,1.04)',offset:.65},{transform:'none'}],{duration:380,delay:land-60});
+  b.animate([{translate:'0'},{translate:'0 7px',offset:.3},{translate:'0 -3px',offset:.65},{translate:'0'}],{duration:380,delay:land-60});
+  $('wg').style.transformOrigin='60% 15%';
+  $('wg').animate([{transform:'scale(1,1)'},{transform:'scale(1,-1.9)'}],{duration:125,delay:wait,iterations:18,direction:'alternate',easing:'ease-in-out'});
+  $('lg').style.transformOrigin='50% 0';
+  $('lg').animate([{transform:'scaleY(.2)'},{transform:'none'}],{duration:320,delay:land-340,fill:'backwards'});
+  $('ky').style.transformOrigin='14px 14px';
+  $('ky').animate([14,14,-16,10,-5,0].map((d,i)=>({transform:`rotate(${d}deg)`,offset:[0,.72,.8,.87,.94,1][i]})),{duration:fly+900,delay:wait,fill:'backwards',easing:'ease-in-out'});
+}
+flyIn();
+$('home').onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();
+  if(cur&&!cur.saved&&(cur.cert||cur.sent&&!cur.dead)&&!confirm('Start over? You’ll lose this certificate and its private key.'))return;
+  reset();flyIn();
+};
+document.querySelectorAll('#faq details').forEach(d=>{
+  let run=null;const sum=d.firstElementChild,text=d.lastElementChild;
+  sum.onclick=e=>{
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    e.preventDefault();
+    const from=d.offsetHeight,show=!d.open||d.classList.contains('shut');run?.cancel();
+    d.open=true;d.classList.toggle('shut',!show);
+    const css=getComputedStyle(d),to=show?d.offsetHeight:sum.offsetHeight+['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((n,k)=>n+parseFloat(css[k]),0),o={duration:280,easing:'cubic-bezier(.2,.7,.2,1)'};
+    text.animate({opacity:show?[0,1]:[1,0]},o);
+    run=d.animate({height:[from+'px',to+'px']},o);
+    run.onfinish=()=>{run=null;if(!show)d.open=false;d.classList.remove('shut')};
+  };
+});
+function reminder(){
+  const[y,m,d]=$('exp').value.split('-').map(Number);if(!d){$('exp').focus();return null}
+  const now=new Date(),day=x=>iso(x).replace(/-/g,''),due=new Date(y,m-1,d-lead),on=due<now?now:due;
+  return{now,from:day(on),to:day(new Date(on.getFullYear(),on.getMonth(),on.getDate()+1)),title:'Renew SSL certificate'+(cur?.cert?' for '+cur.file:''),note:`Expires on ${$('exp').value}`};
+}
+$('gcal').onclick=()=>{const e=reminder();if(e)open('https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.title,dates:e.from+'/'+e.to,details:e.note}),'_blank','noopener')};
+$('cal').onclick=()=>{
+  const e=reminder();if(!e)return;
+  save('renew-ssl.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Padbird//EN','BEGIN:VEVENT',`UID:${crypto.randomUUID()}@padbird`,`DTSTAMP:${e.now.toISOString().replace(/[-:]|\.\d+/g,'')}`,`DTSTART;VALUE=DATE:${e.from}`,`DTEND;VALUE=DATE:${e.to}`,`SUMMARY:${e.title}`,`DESCRIPTION:${e.note}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e.title}`,'TRIGGER:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar');
+};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function plan(){
+  const[y,m,d]=$('exp').value.split('-').map(Number);if(!d){$('rd').textContent='Pick a date';$('rn').textContent='';return}
+  const r=new Date(y,m-1,d-lead),n=new Date(),left=Math.round((Date.UTC(y,m-1,d)-Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  $('rd').textContent=left<0?'Expired':left<=lead?'Renew now':r.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  $('rn').textContent=left<0?'Visitors will see a security warning until you replace it.':left<=lead?`Expires in ${left} day${left===1?'':'s'}.`:`Renew on this date to leave ${lead} days to fix any problem.`;
+}
+const x=new Date();x.setDate(x.getDate()+90);$('exp').value=iso(x);$('exp').oninput=()=>{lead=30;plan()};plan();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
